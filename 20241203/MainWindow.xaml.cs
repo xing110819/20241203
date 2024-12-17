@@ -1,4 +1,10 @@
-﻿using System.Windows;
+﻿using Microsoft.Win32;
+using System.IO;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Unicode;
+using System.Windows;
 
 namespace _20241203
 {
@@ -26,9 +32,9 @@ namespace _20241203
         private void InitailizeData()
         {
             // 新增學生資料，連結至cmbStudent
-            students.Add(new Student { StudentId = "S001", StudentName = "陳小明" });
-            students.Add(new Student { StudentId = "S002", StudentName = "林小華" });
-            students.Add(new Student { StudentId = "S003", StudentName = "張小英" });
+            students.Add(new Student { StudentId = "S001", StudentName = "翁蘿蔔" });
+            students.Add(new Student { StudentId = "S002", StudentName = "姜安安" });
+            students.Add(new Student { StudentId = "S003", StudentName = "魚晚晚" });
             cmbStudent.ItemsSource = students;
             cmbStudent.SelectedIndex = 0;
 
@@ -118,6 +124,41 @@ namespace _20241203
         {
             selectedCourse = lbCourse.SelectedItem as Course;
             statusLabel.Content = $"選取課程:{selectedCourse.CourseName}";
+        }
+
+        private void lvRecord_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            selectedRecord = lvRecord.SelectedItem as Record;
+            statusLabel.Content = $"選取紀錄:{selectedRecord}";
+        }
+
+        private void btnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (selectedRecord != null)
+            {
+                records.Remove(selectedRecord);
+                lvRecord.ItemsSource = records;
+                lvRecord.Items.Refresh();
+            }
+        }
+
+        private void btnSave_Click(object sender, RoutedEventArgs e)
+        {
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Filter = "Json File(*.js0n)|*.json|All Files(*.*)|*.*";
+            saveFileDialog.DefaultExt = "json";
+            saveFileDialog.AddExtension = true;
+            if (saveFileDialog.ShowDialog() == true)
+            {
+                JsonSerializerOptions options = new JsonSerializerOptions()
+                {
+                    Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
+                    WriteIndented = true,
+                    ReferenceHandler = ReferenceHandler.Preserve
+                };
+                string jsonString = JsonSerializer.Serialize(records, options);
+                File.WriteAllText(saveFileDialog.FileName, jsonString);
+            }
         }
     }
 }
